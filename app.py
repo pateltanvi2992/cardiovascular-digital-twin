@@ -13,6 +13,7 @@ import plotly.graph_objects as go
 import streamlit as st
 import streamlit.components.v1 as components
 
+from html import escape
 import database as db
 from body_diagram import body_html
 from twin_engine import HeartTwin, MODEL_PATH, load_model, quick_risk
@@ -76,15 +77,7 @@ except FileNotFoundError as e:
     st.error(str(e))
     st.stop()
 
-problem = db.check_connection()
-if problem:
-    st.title("🫀 Heart Digital Twin")
-    st.error("Can't connect to the database (" + db.db_name() + ").")
-    st.markdown(problem)
-    st.info("Fix the settings in **config.py**, save it, then restart the app "
-            "(Ctrl+C in the terminal, then `streamlit run app.py`).")
-    st.stop()
-
+st.caption("Research demo · Use fictitious data only. Session data clears on reload. For research use only.")
 profile = db.get_profile()
 readings = db.get_readings()
 
@@ -242,14 +235,14 @@ def page_twin():
 
     st.write("")
     components.html(body_html(s, risk_now, measured=set(twin.filters),
-                              title=f"DIGITAL TWIN · {name.upper()} · LIVE"), height=750)
+                              title=f"DIGITAL TWIN · {escape(name.upper())} · LIVE"), height=750)
 
     left, right = st.columns([2, 1])
     with left:
         fig = go.Figure()
-        fig.add_scatter(x=h["date"], y=h["sysBP_real"], mode="markers", name="Real you",
+        fig.add_scatter(x=h["date"], y=h["sysBP_real"], mode="markers", name="Readings",
                         marker=dict(color=BLUE, size=7, opacity=.7))
-        fig.add_scatter(x=h["date"], y=h["sysBP_twin"], name="Twin (true level)",
+        fig.add_scatter(x=h["date"], y=h["sysBP_twin"], name="Twin estimate",
                         line=dict(color=CYAN, width=3))
         fc = twin.forecast_series("sysBP", 30)
         fig.add_scatter(x=fc["date"], y=fc["value"], name="Twin forecast",
@@ -310,7 +303,7 @@ def page_twin():
         fig.update_layout(title="Twin's suggestion ranking (risk change, points)")
         st.plotly_chart(style(fig, 300), width="stretch")
 
-    st.subheader("🔁 Did my actions work? (measured on the real you)")
+    st.subheader("🔁 Weekly changes around logged actions")
     eff = twin.action_effects()
     if eff:
         st.dataframe(pd.DataFrame(eff).rename(columns={"sysBP_change": "Systolic BP change (mmHg)"}),
@@ -334,13 +327,6 @@ def page_data():
             st.rerun()
     else:
         st.write("No readings yet.")
-    st.subheader("Import from CSV")
-    st.caption("Columns: date, sysBP, diaBP, heartRate (optional: BMI, totChol, glucose, "
-               "cigsPerDay, action, note)")
-    up = st.file_uploader("CSV file", type="csv")
-    if up and st.button("Import"):
-        st.success(f"Imported {db.import_csv(up)} rows.")
-        st.rerun()
     st.subheader("Try it with demo data")
     if st.button("Load 75 days of demo data (adds a demo profile if none)"):
         load_demo()
@@ -374,38 +360,15 @@ def load_dataset_people(source, path):
     if source == "Simulated":
         return [(pid, {**prof, "name": f"Simulated {pid}"}, r, info)
                 for pid, prof, r, info in tv.simulate(30, 120, 42)]
-    if source == "PMData":
-        return [(pid, {"name": f"PMData {pid}"}, r, None)
-                for pid, _, r, _ in tv.load_pmdata(path)]
-    return [(pid, {**prof, "name": f"Framingham {pid}"}, r, None)
-            for pid, prof, r, _ in tv.load_framingham_long(path, 300, 42)]
+
 
 
 def page_datasets():
-    import config
-    from pathlib import Path
     import twin_validation as tv
     st.title("👥 Dataset Twins")
-    st.caption("Replay a person from a research dataset through the same twin engine. "
-               "Read-only: nothing is saved to your database.")
-    src = st.radio("Source", ["Simulated", "PMData", "Framingham teaching (longitudinal)"],
-                   horizontal=True)
+    st.caption("Replay a simulated participant through the twin engine.")
+    src = "Simulated"
     path = None
-    if src == "PMData":
-        path = st.text_input("PMData folder", getattr(config, "PMDATA_DIR", "data/pmdata"))
-        if not Path(path).exists():
-            st.info("Download PMData from https://datasets.simula.no/pmdata, unzip it, and "
-                    "put the folder here (or type its path). Uses each person's "
-                    "fitbit/resting_heart_rate.json.")
-            return
-    elif src != "Simulated":
-        path = st.text_input("Framingham teaching CSV",
-                             getattr(config, "FRAMINGHAM_LONG_CSV", "data/frmgham2.csv"))
-        if not Path(path).exists():
-            st.info("Request the free Framingham teaching dataset from BioLINCC "
-                    "(biolincc.nhlbi.nih.gov/teaching), then put frmgham2.csv here. "
-                    "BioLINCC says teaching datasets are not for publication.")
-            return
     try:
         people = load_dataset_people(src.split(" ")[0], path)
     except SystemExit as e:
@@ -459,7 +422,7 @@ def page_datasets():
     d = h.dropna(subset=[f"{v}_real"])
     fig.add_scatter(x=d["date"], y=d[f"{v}_real"], mode="markers", name="Real readings",
                     marker=dict(color=BLUE, size=7, opacity=.7))
-    fig.add_scatter(x=d["date"], y=d[f"{v}_twin"], name="Twin (true level)",
+    fig.add_scatter(x=d["date"], y=d[f"{v}_twin"], name="Twin estimate",
                     line=dict(color=CYAN, width=3))
     fig.add_scatter(x=d["date"], y=d[f"{v}_pred"], mode="markers", name="Twin's prediction",
                     marker=dict(color=AMBER, size=5, symbol="x"))
@@ -509,9 +472,14 @@ def page_model():
 2. **Self-correct** – each day the twin predicts your reading, compares it to the real one,
    and corrects itself (Kalman filter). It also learns how noisy *your* readings are.
 3. **Risk** – the model turns the twin's state into 10-year heart risk.
-4. **Decide** – test what-ifs, act, and the twin measures if it worked on you.
+4. **Decide** – explore hypothetical changes. Weekly comparisons cannot establish causality.
 """)
 
+
+if "demo_initialized" not in st.session_state:
+    load_demo()
+    st.session_state.demo_initialized = True
+    st.rerun()
 
 {"My Twin": page_twin, "Dataset Twins": page_datasets, "Daily Reading": page_reading, "Risk Predictor": page_predictor,
  "My Profile": page_profile, "My Data": page_data, "Model Info": page_model}[page]()

@@ -1,0 +1,15 @@
+{
+  "selected_model": "logistic_regression",
+  "selection_metric": "accuracy",
+  "selection_cv_score": 0.7588,
+  "rows": 4240,
+  "disease_rate": 0.152,
+  "auc": 0.704,
+  "average_precision": 0.295,
+  "brier": 0.12,
+  "accuracy@20%": 0.746,
+  "balanced_accuracy@20%": 0.626,
+  "recall@20%": 0.453,
+  "precision@20%": 0.287,
+  "always_no_accuracy": 0.848
+}

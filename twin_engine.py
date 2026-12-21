@@ -12,11 +12,12 @@ The Digital Twin engine.
 from datetime import date
 from pathlib import Path
 
-import joblib
+import json
+from risk_model import LogisticModel
 import numpy as np
 import pandas as pd
 
-MODEL_PATH = Path(__file__).parent / "models" / "heart_model.joblib"
+MODEL_PATH = Path(__file__).parent / "models" / "heart_model.json"
 
 DAILY = ["sysBP", "diaBP", "heartRate"]       # change day to day
 SLOW = ["BMI", "totChol", "glucose"]          # change slowly, measured sometimes
@@ -27,8 +28,10 @@ NOISE = {"sysBP": (40, 0.15), "diaBP": (20, 0.08), "heartRate": (25, 0.1),
 
 def load_model():
     if not MODEL_PATH.exists():
-        raise FileNotFoundError("No model yet. Run: python train_model.py data/framingham.csv")
-    return joblib.load(MODEL_PATH)
+        raise FileNotFoundError("Run prepare.py locally and deploy the generated folder.")
+    bundle = json.loads(MODEL_PATH.read_text())
+    bundle["model"] = LogisticModel(bundle.copy())
+    return bundle
 
 
 class AdaptiveKalman:
