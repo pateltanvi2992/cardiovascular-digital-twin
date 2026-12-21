@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cardiovascular Digital Twin</title>
+<style>
+*{box-sizing:border-box}body{background:#07162a;color:#f4f8ff;font:16px/1.5 system-ui;margin:0}main{max-width:1080px;margin:auto;padding:4vw 4%}header,.row,.controls{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}header{border-bottom:1px solid #32465b;padding-bottom:16px;color:#6ce2d4;font-weight:600}h1{font-size:clamp(30px,5vw,50px);letter-spacing:-.04em;margin:26px 0 0}p,small,label,summary{color:#c1d0e1}p{margin:6px 0 22px}section{background:#10243e;border:1px solid #28405a;border-radius:16px;padding:24px}select,button{border:1px solid #54728c;background:#122f50;color:white;font:inherit;padding:9px;border-radius:7px;cursor:pointer}button{color:#73e7d9}b{display:block;font-size:25px}input{accent-color:#57dace;max-width:100%;vertical-align:middle}.row{margin:24px 0}canvas{width:100%;height:340px;display:block}summary{cursor:pointer}footer{color:#a3b9ce;margin-top:20px;font-size:14px}.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px}label{display:block}output{color:white}select{max-width:100%}@media(max-width:600px){section{padding:14px}canvas{height:270px}b{font-size:20px}}
+</style>
+<main>
+<header><span>Cardiovascular research</span><span>Simulated participant · 01</span></header>
+<h1>Personal cardiovascular digital twin</h1>
+<p>Move through 120 days of simulated measurements to see how each observation updates the estimate and forecast.</p>
+<section>
+<div class="controls"><select aria-label="Measurement" id="metric"><option>Systolic blood pressure</option><option>Diastolic blood pressure</option><option>Resting heart rate</option></select>
+<label>Day <output id="dayLabel"></output> <input id="day" type="range" min="14" max="120" value="75"></label>
+<label>Forecast <select id="horizon"><option>7 days</option><option>14 days</option><option selected>30 days</option></select></label>
+<button id="reset">Reset</button></div>
+<div class="row" id="values" aria-live="polite"></div>
+<canvas id="chart" role="img" aria-label="Time series of readings, simulated underlying values, filtered estimates and future projections"></canvas>
+<div class="legend"><span style="color:#acc7ee">● Readings</span><span style="color:#61ead6">━ Twin estimate</span><span style="color:#c7afff">━ Simulated truth</span><span style="color:#ffca73">┄ Forecast</span></div>
+</section>
+<p id="errors"></p>
+<details><summary>How the simulation works</summary><p>Each series follows a smooth trend with random measurement noise. The project’s adaptive Kalman filter estimates the current level and daily trend using observations through the selected day. It updates its noise estimate after 14 prediction errors. The dashed line extends the current trend. The error comparison uses the known simulated values up to the selected day.</p></details>
+<footer>Research demonstration only. All readings are synthetic. This page collects no health information and provides no clinical risk estimate or medical advice.</footer>
+</main>
+<script src="series.js"></script><script src="dashboard.js"></script></html>
