@@ -1,0 +1,77 @@
+{
+  "source": "sim",
+  "settings": {
+    "users": 100,
+    "days": 120,
+    "seed": 42,
+    "missing_days": 0.15,
+    "action_day": 60
+  },
+  "truth_recovery": {
+    "diaBP": {
+      "reading_error_mmHg_or_bpm": 3.96,
+      "twin_error": 1.41,
+      "noise_removed_%": 64.6
+    },
+    "heartRate": {
+      "reading_error_mmHg_or_bpm": 3.98,
+      "twin_error": 1.37,
+      "noise_removed_%": 65.7
+    },
+    "sysBP": {
+      "reading_error_mmHg_or_bpm": 5.65,
+      "twin_error": 1.92,
+      "noise_removed_%": 66.0
+    }
+  },
+  "action_effects": {
+    "low_salt": {
+      "users": 50,
+      "mean_true_effect": -5.25,
+      "mean_estimated_change": -5.35,
+      "mean_abs_error": 4.37,
+      "reported_drop_>=3mmHg_%": 66.0
+    },
+    "placebo": {
+      "users": 50,
+      "mean_true_effect": 0.0,
+      "mean_estimated_change": -0.08,
+      "mean_abs_error": 4.25,
+      "reported_drop_>=3mmHg_%": 26.0
+    }
+  },
+  "self_correction": {
+    "BMI": {
+      "people": 100,
+      "predictions": 1460,
+      "twin_mae": 0.341,
+      "last_value_mae": 0.338,
+      "mean7_mae": 0.263,
+      "twin_beats_last_value_in_%_people": 54.0
+    },
+    "diaBP": {
+      "people": 100,
+      "predictions": 10165,
+      "twin_mae": 4.287,
+      "last_value_mae": 5.58,
+      "mean7_mae": 4.318,
+      "twin_beats_last_value_in_%_people": 100.0
+    },
+    "heartRate": {
+      "people": 100,
+      "predictions": 10165,
+      "twin_mae": 4.292,
+      "last_value_mae": 5.665,
+      "mean7_mae": 4.341,
+      "twin_beats_last_value_in_%_people": 100.0
+    },
+    "sysBP": {
+      "people": 100,
+      "predictions": 10165,
+      "twin_mae": 6.047,
+      "last_value_mae": 7.971,
+      "mean7_mae": 6.095,
+      "twin_beats_last_value_in_%_people": 100.0
+    }
+  }
+}

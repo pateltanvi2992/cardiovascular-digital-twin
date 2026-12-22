@@ -15,13 +15,11 @@ Follow a simulated participant’s blood pressure and resting heart rate over ti
 
 ## Try it in your browser
 
-Open the [GitHub Pages demo](https://pateltanvi2992.github.io/cardiovascular-digital-twin/), select **Systolic blood pressure**, and move the day slider. Compare the noisy readings with the twin’s estimate and the underlying simulated values. Switch between 7-, 14- and 30-day forecasts to see how the latest trend affects the projection.
-
-The browser demo replays one 120-day simulation. The Streamlit dashboard adds the animated body diagram, editable profiles, risk estimates and what-if scenarios.
+Open the [animated dashboard](https://pateltanvi2992.github.io/cardiovascular-digital-twin/) and move **Replay through day** to see the heart and measurement panels update. Choose **Dataset Twins** to explore 30 simulated participants. Scroll down for forecasts and the **What-if lab**. Edits stay in the browser until you reload.
 
 ## Explore the Streamlit dashboard
 
-The dashboard starts with 75 days of simulated readings. Open **My Twin** to inspect the current estimate, then add a fictional measurement under **Daily Reading** and return to the chart.
+The Streamlit dashboard starts with 75 days of simulated readings. Open **My Twin** to inspect the current estimate, then add a fictional measurement under **Daily Reading** and return to the chart.
 
 | Page | What you can do |
 | --- | --- |
@@ -68,6 +66,10 @@ python3.12 -m venv .venv
 
 Open [localhost:8501](http://localhost:8501) if the browser does not open automatically.
 
+## Training and NHANES analysis
+
+[Training commands and evaluation guide](TRAINING.md) · [Train the model](train_model.py) · [Prepare NHANES](nhanes_to_framingham.py) · [Evaluate the saved model](validate_external.py) · [Compare cutoffs](compare_nhanes.py) · [Compare models](nhanes_models.py) · [Export the model](export_model.py) · [Supplementary analyses](supplementary_analyses.py)
+
 ## Research results
 
 The project evaluated the risk model and measurement tracking separately. The following results describe the project analyses, independent of the example shown in the browser.
@@ -110,5 +112,10 @@ The twin reduced error in the blood pressure simulation. Repeating the last read
 | [database.py](database.py) | Temporary session records |
 | [twin_validation.py](twin_validation.py) | Simulation and forecast evaluation |
 | [models/heart_model.json](models/heart_model.json) and [models/metrics.json](models/metrics.json) | Fitted model parameters and Framingham test results |
-| [requirements.txt](requirements.txt) | Python dependencies |
-| [index.html](index.html), [dashboard.js](dashboard.js) and [series.js](series.js) | Standalone GitHub Pages simulation |
+| [train_model.py](train_model.py) and [export_model.py](export_model.py) | Model training, and export of its parameters for the dashboard |
+| [nhanes_to_framingham.py](nhanes_to_framingham.py) and [validate_external.py](validate_external.py) | NHANES data preparation and exploratory evaluation |
+| [supplementary_analyses.py](supplementary_analyses.py) | Confidence intervals, calibration, subgroups and simple-average comparisons |
+| [published_results](published_results) | Summary results reported in the manuscript |
+| [requirements.txt](requirements.txt) and [requirements-research.txt](requirements-research.txt) | Dependencies for the dashboard and for the analyses |
+| [index.html](index.html) | Self-contained animated GitHub Pages dashboard |
+

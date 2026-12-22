@@ -28,7 +28,7 @@ NOISE = {"sysBP": (40, 0.15), "diaBP": (20, 0.08), "heartRate": (25, 0.1),
 
 def load_model():
     if not MODEL_PATH.exists():
-        raise FileNotFoundError("Run prepare.py locally and deploy the generated folder.")
+        raise FileNotFoundError("Run train_model.py, then export_model.py, to create models/heart_model.json.")
     bundle = json.loads(MODEL_PATH.read_text())
     bundle["model"] = LogisticModel(bundle.copy())
     return bundle
